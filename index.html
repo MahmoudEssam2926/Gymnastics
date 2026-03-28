@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Gym</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#f4f4f4;min-height:100vh;color:#1a1a1a;}
+.screen{display:none;padding:1.5rem;max-width:500px;margin:0 auto;}
+.screen.active{display:block;}
+.logo{text-align:center;padding:2rem 0 1rem;}
+.logo-title{font-size:26px;font-weight:700;color:#E24B4A;letter-spacing:2px;}
+.logo-sub{font-size:13px;color:#888;margin-top:4px;}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;}
+.role-btn{display:flex;align-items:center;gap:12px;width:100%;padding:1rem;background:#fff;border:1px solid #e5e5e5;border-radius:10px;margin-bottom:8px;cursor:pointer;text-align:left;transition:background .15s;}
+.role-btn:hover{background:#f8f8f8;}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
+.av-red{background:#FCEBEB;color:#A32D2D;}
+.av-blue{background:#E6F1FB;color:#185FA5;}
+.av-green{background:#E1F5EE;color:#0F6E56;}
+.av-amber{background:#FAEEDA;color:#854F0B;}
+.role-label{font-size:15px;font-weight:500;color:#1a1a1a;}
+.role-desc{font-size:12px;color:#888;margin-top:2px;}
+.form-group{margin-bottom:1rem;}
+.form-label{font-size:13px;color:#555;margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:15px;font-family:inherit;background:#fff;color:#1a1a1a;}
+.form-input:focus{outline:none;border-color:#E24B4A;box-shadow:0 0 0 3px rgba(226,75,74,.1);}
+.btn-primary{width:100%;padding:12px;background:#E24B4A;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;}
+.btn-primary:hover{background:#A32D2D;}
+.btn-secondary{width:100%;padding:10px;background:transparent;color:#555;border:1px solid #ddd;border-radius:8px;font-size:14px;cursor:pointer;margin-top:8px;font-family:inherit;}
+.btn-secondary:hover{background:#f8f8f8;}
+.btn-small{padding:6px 14px;background:#E24B4A;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;}
+.btn-small:hover{background:#A32D2D;}
+.err{background:#FCEBEB;color:#A32D2D;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:1rem;display:none;}
+.suc{background:#EAF3DE;color:#3B6D11;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:1rem;display:none;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+.h-title{font-size:17px;font-weight:600;color:#1a1a1a;}
+.back-btn{font-size:13px;color:#E24B4A;cursor:pointer;background:none;border:none;font-family:inherit;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1rem;}
+.stat{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:14px 10px;text-align:center;}
+.stat-num{font-size:22px;font-weight:700;color:#E24B4A;}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0;}
+.list-item:last-child{border-bottom:none;}
+.li-name{font-size:14px;font-weight:500;color:#1a1a1a;}
+.li-sub{font-size:12px;color:#888;margin-top:2px;}
+.li-right{margin-left:auto;font-size:13px;color:#555;font-weight:500;}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.action-btn{padding:1rem;background:#fff;border:1px solid #e5e5e5;border-radius:10px;cursor:pointer;text-align:center;font-family:inherit;transition:background .15s;}
+.action-btn:hover{background:#f8f8f8;}
+.action-icon{font-size:22px;margin-bottom:4px;}
+.action-lbl{font-size:13px;color:#1a1a1a;font-weight:500;}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.tag-red{background:#FCEBEB;color:#A32D2D;}
+.tag-blue{background:#E6F1FB;color:#185FA5;}
+.tag-green{background:#EAF3DE;color:#3B6D11;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.active{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:1.5rem;width:100%;max-width:380px;}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1rem;color:#1a1a1a;}
+.prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0;}
+.prod-row:last-child{border-bottom:none;}
+.prod-name{font-size:14px;font-weight:500;flex:1;}
+.prod-price{font-size:13px;color:#555;}
+.prod-qty{font-size:12px;color:#888;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="s-home" class="screen active">
+  <div class="logo">
+    <div class="logo-title">POWER GYM</div>
+    <div class="logo-sub">Management System</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Login as</div>
+    <button class="role-btn" onclick="goLogin('member')">
+      <div class="avatar av-blue">M</div>
+      <div><div class="role-label">Member</div><div class="role-desc">View workouts & bookings</div></div>
+    </button>
+    <button class="role-btn" onclick="goLogin('trainer')">
+      <div class="avatar av-green">T</div>
+      <div><div class="role-label">Trainer</div><div class="role-desc">Manage assigned members</div></div>
+    </button>
+    <button class="role-btn" onclick="goLogin('admin')">
+      <div class="avatar av-red">A</div>
+      <div><div class="role-label">Admin</div><div class="role-desc">Full system control</div></div>
+    </button>
+  </div>
+  <div style="background:#f8f8f8;border-radius:10px;padding:12px;font-size:12px;color:#555;">
+    <div style="font-weight:600;color:#1a1a1a;margin-bottom:6px;">Default credentials</div>
+    <div style="display:flex;justify-content:space-between;padding:2px 0;"><span>Member ahmed@gmail.com</span><span style="font-weight:500;">123</span></div>
+    <div style="display:flex;justify-content:space-between;padding:2px 0;"><span>Trainer ali@gmail.com</span><span style="font-weight:500;">123</span></div>
+    <div style="display:flex;justify-content:space-between;padding:2px 0;"><span>Admin admin@gym.com</span><span style="font-weight:500;">admin123</span></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="s-login" class="screen">
+  <div class="header" style="margin-bottom:1.5rem;">
+    <div class="h-title" id="login-title">Login</div>
+    <button class="back-btn" onclick="showScreen('s-home')">Back</button>
+  </div>
+  <div class="card">
+    <div id="login-err" class="err"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="login-email" placeholder="Enter email"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn-primary" onclick="doLogin()">Login</button>
+  </div>
+</div>
+
+<!-- MEMBER DASHBOARD -->
+<div id="s-member" class="screen">
+  <div class="header">
+    <div class="h-title" id="mem-name">Dashboard</div>
+    <button class="back-btn" onclick="logout()">Logout</button>
+  </div>
+  <div id="mem-msg" class="suc"></div>
+  <div class="action-grid">
+    <button class="action-btn" onclick="openModal('book')"><div class="action-icon">🛁</div><div class="action-lbl">Book Sauna</div></button>
+    <button class="action-btn" onclick="openModal('workout')"><div class="action-icon">💪</div><div class="action-lbl">Add Workout</div></button>
+    <button class="action-btn" onclick="showSchedule()"><div class="action-icon">📅</div><div class="action-lbl">My Schedule</div></button>
+    <button class="action-btn" onclick="showStore()"><div class="action-icon">🛒</div><div class="action-lbl">Store</div></button>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="s-schedule" class="screen">
+  <div class="header">
+    <div class="h-title">My Schedule</div>
+    <button class="back-btn" onclick="showScreen('s-member')">Back</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Workouts</div>
+    <div id="workout-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Bookings</div>
+    <div id="booking-list"></div>
+  </div>
+</div>
+
+<!-- STORE -->
+<div id="s-store" class="screen">
+  <div class="header">
+    <div class="h-title">Store</div>
+    <button class="back-btn" onclick="showScreen('s-member')">Back</button>
+  </div>
+  <div id="store-msg" class="suc"></div>
+  <div id="store-err" class="err"></div>
+  <div class="card" id="prod-list"></div>
+  <div class="card">
+    <div class="card-title">Purchase</div>
+    <div class="form-group"><label class="form-label">Product ID</label><input class="form-input" type="number" id="buy-id" placeholder="Enter product ID"></div>
+    <div class="form-group"><label class="form-label">Quantity</label><input class="form-input" type="number" id="buy-qty" placeholder="Enter quantity"></div>
+    <button class="btn-primary" onclick="doPurchase()">Buy Now</button>
+  </div>
+</div>
+
+<!-- TRAINER DASHBOARD -->
+<div id="s-trainer" class="screen">
+  <div class="header">
+    <div class="h-title" id="tr-name">Trainer</div>
+    <button class="back-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Assigned Members</div>
+    <div id="tr-members"></div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="s-admin" class="screen">
+  <div class="header">
+    <div class="h-title">Admin Control</div>
+    <button class="back-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-num" id="adm-members">0</div><div class="stat-lbl">Members</div></div>
+    <div class="stat"><div class="stat-num" id="adm-trainers">0</div><div class="stat-lbl">Trainers</div></div>
+    <div class="stat"><div class="stat-num" id="adm-products">0</div><div class="stat-lbl">Products</div></div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="showAdmMembers()">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar av-blue">M</div>
+      <div><div class="role-label">All Members</div><div class="role-desc">View & manage</div></div>
+      <span style="margin-left:auto;color:#aaa;font-size:18px;">›</span>
+    </div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="showAdmTrainers()">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar av-green">T</div>
+      <div><div class="role-label">All Trainers</div><div class="role-desc">View & manage</div></div>
+      <span style="margin-left:auto;color:#aaa;font-size:18px;">›</span>
+    </div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="showAdmInventory()">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar av-amber">I</div>
+      <div><div class="role-label">Gym Inventory</div><div class="role-desc">Equipment & store</div></div>
+      <span style="margin-left:auto;color:#aaa;font-size:18px;">›</span>
+    </div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="showRegForm('member')">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:#EAF3DE;color:#3B6D11;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;">+</div>
+      <div><div class="role-label">Register Member</div><div class="role-desc">Add new member</div></div>
+    </div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="showRegForm('trainer')">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:#EAF3DE;color:#3B6D11;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;">+</div>
+      <div><div class="role-label">Register Trainer</div><div class="role-desc">Add new trainer</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIST SCREEN -->
+<div id="s-list" class="screen">
+  <div class="header">
+    <div class="h-title" id="list-title">List</div>
+    <button class="back-btn" id="list-back">Back</button>
+  </div>
+  <div class="card" id="list-body"></div>
+</div>
+
+<!-- REGISTER FORM -->
+<div id="s-reg" class="screen">
+  <div class="header">
+    <div class="h-title" id="reg-title">Register</div>
+    <button class="back-btn" onclick="showScreen('s-admin')">Back</button>
+  </div>
+  <div class="card">
+    <div id="reg-msg" class="suc"></div>
+    <div id="reg-err" class="err"></div>
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" type="text" id="reg-name" placeholder="Full name"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="reg-email" placeholder="Email address"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="reg-pass" placeholder="Password"></div>
+    <button class="btn-primary" id="reg-submit">Register</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Action</div>
+    <div id="modal-err" class="err"></div>
+    <div id="modal-body"></div>
+    <button class="btn-primary" id="modal-confirm">Confirm</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+const db = {
+  members: [
+    {id:1,name:"Ahmed",email:"ahmed@gmail.com",password:"123",workouts:[],bookings:[]},
+    {id:2,name:"Sara", email:"sara@gmail.com", password:"123",workouts:[],bookings:[]}
+  ],
+  trainers: [
+    {id:1,name:"Ali",email:"ali@gmail.com",password:"123",assigned:[]}
+  ],
+  admin: {name:"Admin",email:"admin@gym.com",password:"admin123"},
+  store: [
+    {id:1,name:"Whey Protein",  price:1500,qty:20},
+    {id:2,name:"Dumbbell 10kg", price:1200,qty:10},
+    {id:3,name:"Yoga Mat",      price:300, qty:15}
+  ],
+  equipment: ["Treadmill","Dumbbells","Bench Press","Yoga Mat","Elliptical"]
+};
+let currentUser=null, currentRole=null;
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function ini(n){return n.slice(0,2).toUpperCase();}
+function logout(){currentUser=null;currentRole=null;showScreen('s-home');}
+function goLogin(role){currentRole=role;const t={member:'Member Login',trainer:'Trainer Login',admin:'Admin Login'};document.getElementById('login-title').textContent=t[role];document.getElementById('login-email').value='';document.getElementById('login-pass').value='';document.getElementById('login-err').style.display='none';showScreen('s-login');}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');err.style.display='none';
+  if(currentRole==='member'){const u=db.members.find(m=>m.email===email&&m.password===pass);if(!u){err.textContent='Invalid credentials!';err.style.display='block';return;}currentUser=u;loadMember();}
+  else if(currentRole==='trainer'){const u=db.trainers.find(t=>t.email===email&&t.password===pass);if(!u){err.textContent='Invalid credentials!';err.style.display='block';return;}currentUser=u;loadTrainer();}
+  else{if(email!==db.admin.email||pass!==db.admin.password){err.textContent='Invalid credentials!';err.style.display='block';return;}currentUser=db.admin;loadAdmin();}
+}
+function loadMember(){
+  document.getElementById('mem-name').textContent=currentUser.name;
+  document.getElementById('mem-msg').style.display='none';
+  showScreen('s-member');
+}
+function loadTrainer(){
+  document.getElementById('tr-name').textContent=currentUser.name+' (Trainer)';
+  const el=document.getElementById('tr-members');
+  if(currentUser.assigned.length===0){el.innerHTML='<p style="color:#888;font-size:13px;">No assigned members yet.</p>';}
+  else{el.innerHTML=currentUser.assigned.map(m=>`<div class="list-item"><div class="avatar av-blue">${ini(m)}</div><div class="li-name">${m}</div></div>`).join('');}
+  showScreen('s-trainer');
+}
+function loadAdmin(){
+  document.getElementById('adm-members').textContent=db.members.length;
+  document.getElementById('adm-trainers').textContent=db.trainers.length;
+  document.getElementById('adm-products').textContent=db.store.length;
+  showScreen('s-admin');
+}
+function showSchedule(){
+  const wu=document.getElementById('workout-list');
+  const bk=document.getElementById('booking-list');
+  wu.innerHTML=currentUser.workouts.length?currentUser.workouts.map(w=>`<div class="list-item"><div class="avatar av-red">W</div><div class="li-name">${w}</div></div>`).join(''):'<p style="color:#888;font-size:13px;">No workouts yet.</p>';
+  bk.innerHTML=currentUser.bookings.length?currentUser.bookings.map(b=>`<div class="list-item"><div class="avatar av-blue">B</div><div class="li-name">${b}</div></div>`).join(''):'<p style="color:#888;font-size:13px;">No bookings yet.</p>';
+  showScreen('s-schedule');
+}
+function showStore(){
+  const el=document.getElementById('prod-list');
+  el.innerHTML=db.store.map(p=>`<div class="prod-row"><div><div class="prod-name">${p.name}</div><div class="prod-qty">In stock: ${p.qty}</div></div><div style="margin-left:auto;text-align:right;"><div class="prod-price">${p.price} EGP</div><div style="font-size:11px;color:#aaa;">ID: ${p.id}</div></div></div>`).join('');
+  document.getElementById('store-msg').style.display='none';
+  document.getElementById('store-err').style.display='none';
+  showScreen('s-store');
+}
+function doPurchase(){
+  const pid=parseInt(document.getElementById('buy-id').value);
+  const qty=parseInt(document.getElementById('buy-qty').value);
+  const err=document.getElementById('store-err');
+  const msg=document.getElementById('store-msg');
+  err.style.display='none';msg.style.display='none';
+  const p=db.store.find(x=>x.id===pid);
+  if(!p){err.textContent='Product not found!';err.style.display='block';return;}
+  if(!qty||qty<=0||qty>p.qty){err.textContent='Invalid quantity!';err.style.display='block';return;}
+  p.qty-=qty;
+  msg.textContent='Purchased '+qty+' x '+p.name+'!';msg.style.display='block';
+  showStore();
+}
+function openModal(type){
+  const overlay=document.getElementById('modal');
+  document.getElementById('modal-err').style.display='none';
+  if(type==='book'){
+    document.getElementById('modal-title').textContent='Book Sauna / Jacuzzi';
+    document.getElementById('modal-body').innerHTML='<div class="form-group"><label class="form-label">Type</label><select class="form-input" id="m-type"><option>Sauna</option><option>Jacuzzi</option></select></div><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="m-date"></div><div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time" id="m-time"></div>';
+    document.getElementById('modal-confirm').onclick=()=>{
+      const t=document.getElementById('m-type').value;
+      const d=document.getElementById('m-date').value;
+      const ti=document.getElementById('m-time').value;
+      const err=document.getElementById('modal-err');
+      if(!d||!ti){err.textContent='Please fill all fields.';err.style.display='block';return;}
+      currentUser.bookings.push(t+' on '+d+' at '+ti);
+      closeModal();const m=document.getElementById('mem-msg');m.textContent='Booking added!';m.style.display='block';
+    };
+  } else if(type==='workout'){
+    document.getElementById('modal-title').textContent='Add Workout';
+    document.getElementById('modal-body').innerHTML='<div class="form-group"><label class="form-label">Workout Name</label><input class="form-input" type="text" id="m-workout" placeholder="e.g. Chest Day, Cardio..."></div>';
+    document.getElementById('modal-confirm').onclick=()=>{
+      const w=document.getElementById('m-workout').value.trim();
+      const err=document.getElementById('modal-err');
+      if(!w){err.textContent='Enter a workout name.';err.style.display='block';return;}
+      currentUser.workouts.push(w);
+      closeModal();const m=document.getElementById('mem-msg');m.textContent='Workout "'+w+'" added!';m.style.display='block';
+    };
+  }
+  overlay.classList.add('active');
+}
+function closeModal(){document.getElementById('modal').classList.remove('active');}
+function showAdmMembers(){
+  document.getElementById('list-title').textContent='All Members';
+  document.getElementById('list-back').onclick=()=>loadAdmin();
+  document.getElementById('list-body').innerHTML=db.members.map(m=>`<div class="list-item"><div class="avatar av-blue">${ini(m.name)}</div><div><div class="li-name">${m.name}</div><div class="li-sub">${m.email}</div></div><div class="li-right"><span class="tag tag-blue">Member</span></div></div>`).join('');
+  showScreen('s-list');
+}
+function showAdmTrainers(){
+  document.getElementById('list-title').textContent='All Trainers';
+  document.getElementById('list-back').onclick=()=>loadAdmin();
+  document.getElementById('list-body').innerHTML=db.trainers.map(t=>`<div class="list-item"><div class="avatar av-green">${ini(t.name)}</div><div><div class="li-name">${t.name}</div><div class="li-sub">${t.email}</div></div><div class="li-right"><span class="tag tag-green">Trainer</span></div></div>`).join('');
+  showScreen('s-list');
+}
+function showAdmInventory(){
+  document.getElementById('list-title').textContent='Gym Inventory';
+  document.getElementById('list-back').onclick=()=>loadAdmin();
+  const prods=db.store.map(p=>`<div class="list-item"><div class="avatar av-amber">P</div><div><div class="li-name">${p.name}</div><div class="li-sub">Qty: ${p.qty}</div></div><div class="li-right">${p.price} EGP</div></div>`).join('');
+  const equip=db.equipment.map(e=>`<div class="list-item"><div class="avatar av-red">E</div><div class="li-name">${e}</div></div>`).join('');
+  document.getElementById('list-body').innerHTML='<div class="card-title">Store Products</div>'+prods+'<div class="card-title" style="margin-top:1rem;">Equipment</div>'+equip;
+  showScreen('s-list');
+}
+function showRegForm(type){
+  document.getElementById('reg-title').textContent=type==='member'?'Register Member':'Register Trainer';
+  document.getElementById('reg-msg').style.display='none';
+  document.getElementById('reg-err').style.display='none';
+  document.getElementById('reg-name').value='';
+  document.getElementById('reg-email').value='';
+  document.getElementById('reg-pass').value='';
+  document.getElementById('reg-submit').onclick=()=>{
+    const n=document.getElementById('reg-name').value.trim();
+    const e=document.getElementById('reg-email').value.trim();
+    const p=document.getElementById('reg-pass').value;
+    const err=document.getElementById('reg-err');
+    err.style.display='none';
+    if(!n||!e||!p){err.textContent='Please fill all fields.';err.style.display='block';return;}
+    if(type==='member'){
+      if(db.members.find(m=>m.email===e)){err.textContent='Email already exists.';err.style.display='block';return;}
+      db.members.push({id:db.members.length+1,name:n,email:e,password:p,workouts:[],bookings:[]});
+    } else {
+      if(db.trainers.find(t=>t.email===e)){err.textContent='Email already exists.';err.style.display='block';return;}
+      db.trainers.push({id:db.trainers.length+1,name:n,email:e,password:p,assigned:[]});
+    }
+    const msg=document.getElementById('reg-msg');
+    msg.textContent=(type==='member'?'Member':'Trainer')+' '+n+' registered!';msg.style.display='block';
+    document.getElementById('reg-name').value='';document.getElementById('reg-email').value='';document.getElementById('reg-pass').value='';
+    loadAdmin();
+  };
+  showScreen('s-reg');
+}
+</script>
+</body>
+</html>
